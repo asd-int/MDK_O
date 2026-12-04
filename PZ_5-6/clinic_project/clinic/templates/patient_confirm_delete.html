@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление пациента{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card shadow border-0 mx-auto" style="max-width: 500px;">
+        <div class="card-body p-4 text-center">
+            <h3 class="mb-3 fw-bold">Удалить пациента?</h3>
+            <p class="text-muted">
+                <strong>{{ object.full_name }}</strong><br>
+                Полис: {{ object.policy }}
+            </p>
+            <form method="post" class="d-flex justify-content-center gap-2 mt-4">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Да, удалить</button>
+                <a href="{% url 'clinic:patient_list' %}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

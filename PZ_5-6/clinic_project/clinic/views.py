@@ -5,6 +5,13 @@ from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
+from .forms import AppointmentFilterForm, AppointmentForm
+from django.db.models import Count
+from django.urls import reverse_lazy
+from django.views.generic import DetailView, ListView, CreateView, UpdateView, DeleteView
+from .forms import PatientForm
+from django.db.models import ProtectedError, RestrictedError
+from django.shortcuts import redirect
 
 from .models import Appointment, AppointmentDiagnosis, Diagnosis, Doctor, Patient
 
@@ -116,14 +123,36 @@ class AppointmentListView(DateFilterMixin, ListView):
     template_name = 'appointment_list.html'
     context_object_name = 'appointments'
     queryset = Appointment.objects.select_related('doctor', 'patient')
+    ordering = ['-appt_date', '-appt_time']
+    paginate_by = 5
 
-    def get_context_data(self, **kwargs):   
+    def get_queryset(self):
+        qs = super().get_queryset()
+        q = self.request.GET.get('q', '').strip()
+        date_from = self.request.GET.get('date_from', '').strip()
+        date_to = self.request.GET.get('date_to', '').strip()
+
+        if q:
+            qs = qs.filter(patient__full_name__icontains=q)
+        if date_from:
+            qs = qs.filter(appt_date__gte=date_from)
+        if date_to:
+            qs = qs.filter(appt_date__lte=date_to)
+        return qs
+
+    def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['selected_date'] = self.request.GET.get('date', '')
         context['doctors'] = Doctor.objects.all()
         doctor_id = self.request.GET.get('doctor', '')
         context['selected_doctor'] = int(doctor_id) if doctor_id.isdigit() else None
         context.setdefault('error', '')
+
+        # Часть 2: форма фильтрации и сохранение GET-параметров для пагинации
+        context['filter_form'] = AppointmentFilterForm(self.request.GET or None)
+        params = self.request.GET.copy()
+        params.pop('page', None)
+        context['query_string'] = params.urlencode()
         return context
 
     def post(self, request):
@@ -202,3 +231,45 @@ class PatientListView(ListView):
     queryset = Patient.objects.prefetch_related('appointments__diagnoses').annotate(
         diag_count=Count('appointments__diagnoses')
     )
+
+
+
+class PatientCreateView(CreateView):
+    model = Patient
+    form_class = PatientForm
+    template_name = 'patient_form.html'
+    success_url = reverse_lazy('clinic:patient_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Пациент успешно добавлен!')
+        return super().form_valid(form)
+
+
+class PatientUpdateView(UpdateView):
+    model = Patient
+    form_class = PatientForm
+    template_name = 'patient_form.html'
+    success_url = reverse_lazy('clinic:patient_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Данные пациента обновлены!')
+        return super().form_valid(form)
+
+
+class PatientDeleteView(DeleteView):
+    model = Patient
+    template_name = 'patient_confirm_delete.html'
+    success_url = reverse_lazy('clinic:patient_list')
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        try:
+            self.object.delete()
+            messages.success(request, 'Пациент удалён!')
+            return redirect(self.success_url)
+        except (RestrictedError, ProtectedError):
+            messages.error(
+                request,
+                'Нельзя удалить пациента: у него есть приёмы в истории.',
+            )
+            return redirect('clinic:patient_list')
