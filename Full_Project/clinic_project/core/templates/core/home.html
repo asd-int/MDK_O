@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+
+    <section class="py-5">
+        <div class="bg-white bg-opacity-75 rounded-4 shadow-sm p-4 p-md-5"
+             style="max-width: 2000px; backdrop-filter: blur(6px);">
+            <h1 class="display-5 fw-bold">Добро пожаловать в поликлинику!</h1>
+            <p class="fs-5 mb-4">
+                У нас {{ doctors_count }} врачей, {{ patients_count }} пациентов
+                и {{ appointments_count }} записей на приём.
+            </p>
+            <a href="{% url 'clinic:appointment_create' %}" class="btn btn-primary btn-lg me-2">Записать на приём</a>
+            <a href="{% url 'clinic:doctor_list' %}" class="btn btn-secondary btn-lg me-2">Найти врача</a>
+            <a href="{% url 'core:stats' %}" class="btn btn-outline-primary btn-lg">Статистика</a>
+        </div>
+    </section>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="text-muted">Врачи</div>
+                    <div class="display-5 fw-bold">{{ doctors_count }}</div>
+                    <a href="{% url 'clinic:doctor_list' %}" class="fw-semibold text-decoration-none">Смотреть врачей</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="text-muted">Приёмы</div>
+                    <div class="display-5 fw-bold">{{ appointments_count }}</div>
+                    <a href="{% url 'clinic:appointment_list' %}" class="fw-semibold text-decoration-none">Смотреть приёмы</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="text-muted">Пациенты</div>
+                    <div class="display-5 fw-bold">{{ patients_count }}</div>
+                    <a href="{% url 'clinic:patient_list' %}" class="fw-semibold text-decoration-none">Смотреть пациентов</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if upcoming_appointments %}
+    <div class="mb-4">
+        <h2 class="h4 fw-bold mb-3">
+            Ближайшие приёмы
+            <span class="badge text-bg-primary align-middle">{{ upcoming_appointments|length }}</span>
+        </h2>
+
+        <div id="appointmentsCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4000">
+            <div class="carousel-indicators">
+                {% for appt in upcoming_appointments %}
+                    <button type="button"
+                            data-bs-target="#appointmentsCarousel"
+                            data-bs-slide-to="{{ forloop.counter0 }}"
+                            {% if forloop.first %}class="active" aria-current="true"{% endif %}
+                            aria-label="Слайд {{ forloop.counter }}">
+                    </button>
+                {% endfor %}
+            </div>
+
+            <div class="carousel-inner rounded-4 shadow">
+                {% for appt in upcoming_appointments %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <div class="d-flex align-items-center justify-content-center bg-primary text-white rounded-4"
+                             style="min-height: 200px;">
+                            <div class="text-center p-4">
+                                <i class="bi bi-calendar-heart fs-1 mb-2 d-block"></i>
+                                <h5 class="fw-bold mb-1">{{ appt.patient.full_name }}</h5>
+                                <div class="opacity-75 mb-2">
+                                    {{ appt.appt_date }} &nbsp;·&nbsp; {{ appt.appt_time }}
+                                </div>
+                                <span class="badge bg-white text-primary fs-6 px-3 py-2">
+                                    {{ appt.doctor.full_name }}, {{ appt.doctor.specialty }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if upcoming_appointments|length > 1 %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#appointmentsCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Назад</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#appointmentsCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Вперёд</span>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-white shadow rounded p-4 text-center text-muted mb-4">
+        <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+        Ближайших приёмов нет
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

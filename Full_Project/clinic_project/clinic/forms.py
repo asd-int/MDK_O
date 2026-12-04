@@ -1,0 +1,125 @@
+from datetime import date, datetime, timedelta
+from django import forms
+from .models import Appointment, Doctor, Patient
+
+
+class PatientForm(forms.ModelForm):
+    class Meta:
+        model = Patient
+        fields = ['full_name', 'birth_date', 'policy', 'phone']
+        labels = {
+            'full_name': 'ФИО пациента',
+            'birth_date': 'Дата рождения',
+            'policy': 'Номер полиса ОМС',
+            'phone': 'Телефон',
+        }
+        widgets = {
+            'full_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Иванов Иван Иванович'}),
+            'birth_date': forms.DateInput(
+                format='%Y-%m-%d',
+                attrs={'class': 'form-control', 'type': 'date'}
+            ),
+            'policy': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '16 цифр полиса'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+7 (999) 000-00-00'}),
+        }
+
+    def clean_birth_date(self):
+        birth_date = self.cleaned_data.get('birth_date')
+        if birth_date and birth_date > date.today():
+            raise forms.ValidationError('Дата рождения не может быть в будущем.')
+        return birth_date
+
+    def clean_policy(self):
+        policy = self.cleaned_data.get('policy', '').strip()
+        if len(policy) < 5:
+            raise forms.ValidationError('Номер полиса должен содержать минимум 5 символов.')
+        return policy
+
+
+class AppointmentFilterForm(forms.Form):
+    q = forms.CharField(
+        label='Поиск по пациенту',
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'ФИО пациента...'})
+    )
+    doctor = forms.ModelChoiceField(
+        label='Врач',
+        queryset=Doctor.objects.all(),
+        required=False,
+        empty_label='Все врачи',
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    date = forms.DateField(
+        label='Дата приёма',
+        required=False,
+        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
+    )
+    date_from = forms.DateField(
+        label='Дата с',
+        required=False,
+        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
+    )
+    date_to = forms.DateField(
+        label='Дата по',
+        required=False,
+        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
+    )
+
+
+class AppointmentForm(forms.ModelForm):
+    class Meta:
+        model = Appointment
+        fields = ['doctor', 'patient', 'appt_date', 'appt_time', 'duration', 'diagnoses', 'prescriptions']
+        labels = {
+            'doctor': 'Врач',
+            'patient': 'Пациент',
+            'appt_date': 'Дата приёма',
+            'appt_time': 'Время приёма',
+            'duration': 'Длительность (мин)',
+            'diagnoses': 'Диагнозы',
+            'prescriptions': 'Назначения',
+        }
+        widgets = {
+            'doctor': forms.Select(attrs={'class': 'form-select'}),
+            'patient': forms.Select(attrs={'class': 'form-select'}),
+            'appt_date': forms.DateInput(
+                format='%Y-%m-%d',
+                attrs={'class': 'form-control', 'type': 'date'}
+            ),
+            'appt_time': forms.TimeInput(
+                format='%H:%M',
+                attrs={'class': 'form-control', 'type': 'time'}
+            ),
+            'duration': forms.NumberInput(attrs={'class': 'form-control', 'min': 5, 'max': 480}),
+            'diagnoses': forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
+            'prescriptions': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+        }
+
+    def clean_duration(self):
+        duration = self.cleaned_data.get('duration')
+        if duration is None or not (5 <= duration <= 480):
+            raise forms.ValidationError('Длительность приёма должна быть от 5 до 480 минут.')
+        return duration
+
+    def clean(self):
+        cleaned_data = super().clean()
+        doctor = cleaned_data.get('doctor')
+        appt_date = cleaned_data.get('appt_date')
+        appt_time = cleaned_data.get('appt_time')
+        duration = cleaned_data.get('duration') or 10
+
+        if doctor and appt_date and appt_time:
+            start = datetime.combine(appt_date, appt_time)
+            end = start + timedelta(minutes=duration)
+
+            qs = Appointment.objects.filter(doctor=doctor, appt_date=appt_date)
+            for existing in qs:
+                if existing.pk == self.instance.pk:
+                    continue
+                ex_start = datetime.combine(existing.appt_date, existing.appt_time)
+                ex_end = ex_start + timedelta(minutes=existing.duration)
+                if ex_start < end and start < ex_end:
+                    raise forms.ValidationError(
+                        'Это время у выбранного врача уже занято другим приёмом.'
+                    )
+        return cleaned_data
