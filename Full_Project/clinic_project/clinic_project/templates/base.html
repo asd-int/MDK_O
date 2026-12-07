@@ -6,85 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Поликлиника{% endblock %}</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com"> <!-- предзагрузка шрифта -->
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <!-- сервер с шрифтами -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"> <!-- ссылка на сам шрифт -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-
-    <style>
-        :root {
-            --bs-primary: #2563eb;
-            --bs-primary-rgb: 37, 99, 235;
-            --bs-secondary: #64748b;
-            --bs-secondary-rgb: 100, 116, 139;
-            --bs-success: #16a34a;
-            --bs-success-rgb: 22, 163, 74;
-            --bs-font-sans-serif: 'Inter', system-ui, sans-serif;
-            --bs-body-font-family: var(--bs-font-sans-serif);
-            --transition-base: 0.22s ease;
-        }
-
-        body {
-            font-family: var(--bs-body-font-family);
-            background-image: url('{% static "bg.jpg" %}');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-            background-color: rgba(255, 255, 255, 0.3);
-            background-blend-mode: overlay;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card {
-            transition: transform var(--transition-base),
-                        box-shadow var(--transition-base);
-        }
-
-        .card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.13) !important;
-        }
-
-        .nav-link {
-            transition: background-color var(--transition-base),
-                        color var(--transition-base);
-        }
-
-        .nav-link:hover {
-            background-color: rgba(37, 99, 235, 0.08);
-            color: var(--bs-primary) !important;
-        }
-
-        .btn {
-            transition: transform var(--transition-base),
-                        box-shadow var(--transition-base),
-                        filter var(--transition-base);
-        }
-
-        .btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            filter: brightness(1.06);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=4">
 
     {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
-        <div class="container-fluid px-4">
-            <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="{% url 'core:home' %}">
-                <i class="bi bi-heart-pulse-fill"></i> Поликлиника
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top clinic-navbar mb-4">
+        <div class="container-xl">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+                <i class="bi bi-plus-square-fill clinic-brand-mark"></i>
+                <span>Поликлиника</span>
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -94,51 +32,53 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto gap-2">
+                {% with url_name=request.resolver_match.url_name %}
+                <ul class="navbar-nav mx-lg-auto gap-1 gap-lg-4 mt-3 mt-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-3 text-dark d-flex align-items-center gap-2"
+                        <a class="nav-link {% if url_name == 'home' %}active{% endif %}"
                            href="{% url 'core:home' %}">
-                            <i class="bi bi-house-door"></i> Главная
+                            Обзор
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-3 text-dark d-flex align-items-center gap-2"
-                           href="{% url 'clinic:doctor_list' %}">
-                            <i class="bi bi-person-badge"></i> Врачи
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link px-3 rounded-3 text-dark d-flex align-items-center gap-2"
+                        <a class="nav-link {% if url_name == 'appointment_list' or url_name == 'appointment_detail' or url_name == 'appointment_update' or url_name == 'appointment_delete' %}active{% endif %}"
                            href="{% url 'clinic:appointment_list' %}">
-                            <i class="bi bi-calendar-check"></i> Приёмы
+                            Расписание
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-3 text-dark d-flex align-items-center gap-2"
-                           href="{% url 'clinic:appointment_create' %}">
-                            <i class="bi bi-plus-circle"></i> Записаться
+                        <a class="nav-link {% if url_name == 'doctor_list' or url_name == 'doctor_detail' %}active{% endif %}"
+                           href="{% url 'clinic:doctor_list' %}">
+                            Врачи
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-3 text-dark d-flex align-items-center gap-2"
+                        <a class="nav-link {% if url_name == 'patient_list' or url_name == 'patient_create' or url_name == 'patient_update' or url_name == 'patient_delete' %}active{% endif %}"
                            href="{% url 'clinic:patient_list' %}">
-                            <i class="bi bi-people"></i> Пациенты
+                            Пациенты
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-3 text-dark d-flex align-items-center gap-2"
+                        <a class="nav-link {% if url_name == 'stats' %}active{% endif %}"
                            href="{% url 'core:stats' %}">
-                            <i class="bi bi-graph-up"></i> Статистика
+                            Статистика
                         </a>
                     </li>
                 </ul>
+                {% endwith %}
+
+                <div class="mt-3 mt-lg-0">
+                    <a class="btn btn-nav-cta btn-sm px-3 py-2" href="{% url 'clinic:appointment_create' %}">
+                        Записать на приём
+                    </a>
+                </div>
             </div>
         </div>
     </nav>
 
-    <main class="pb-5">
+    <main class="clinic-main flex-grow-1 pb-5">
         {% if messages %}
-        <div class="container">
+        <div class="container-xl mb-3">
             {% for message in messages %}
             <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
                 {{ message }}
@@ -150,32 +90,34 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="bg-white shadow-sm py-4 mt-auto">
-        <div class="container-fluid px-4">
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="fs-5 fw-bold text-primary d-flex align-items-center gap-2 mb-2">
-                        <i class="bi bi-heart-pulse-fill"></i> Поликлиника
+    <footer class="clinic-footer py-4 mt-auto">
+        <div class="container-xl">
+            <div class="row g-4 align-items-start">
+                <div class="col-md-5">
+                    <div class="font-serif fs-5 fw-bold d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-plus-square-fill clinic-brand-mark"></i>
+                        <span>Поликлиника</span>
                     </div>
-                    <div class="text-muted small">Запись на приём без очередей и вся история обращений в одном месте.</div>
+                    <p class="text-muted small mb-2">Запись на приём без очередей и единая история обращений пациентов.</p>
+                    <div class="text-muted small">© Поликлиника</div>
                 </div>
-                <div class="col-md-4">
-                    <div class="fw-bold mb-2"><i class="bi bi-clock"></i> Режим работы</div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="fw-semibold small mb-2">Режим работы</div>
                     <div class="text-muted small">Пн–Пт: 8:00–20:00</div>
                     <div class="text-muted small">Сб: 9:00–15:00</div>
                     <div class="text-muted small">Вс: выходной</div>
                 </div>
-                <div class="col-md-4">
-                    <div class="fw-bold mb-2"><i class="bi bi-telephone"></i> Регистратура</div>
-                    <div class="text-muted small">+7 (172) 000-00-00</div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="fw-semibold small mb-2">Регистратура</div>
+                    <div class="text-muted small tabular-nums">+7 (172) 000-00-00</div>
                     <div class="text-muted small">reg@poliklinika.example</div>
                     <div class="text-muted small">г. Новодарск, ул. Здоровья, д. 1</div>
                 </div>
             </div>
-            <hr>
-            <div class="text-muted small">© Поликлиника</div>
         </div>
     </footer>
+
+    {% block modals %}{% endblock %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     {% block extra_js %}{% endblock %}

@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta
 from django import forms
-from .models import Appointment, Doctor, Patient
+from .models import Appointment, Diagnosis, Doctor, Patient
 
 
 class PatientForm(forms.ModelForm):
@@ -49,11 +49,6 @@ class AppointmentFilterForm(forms.Form):
         empty_label='Все врачи',
         widget=forms.Select(attrs={'class': 'form-select'})
     )
-    date = forms.DateField(
-        label='Дата приёма',
-        required=False,
-        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
-    )
     date_from = forms.DateField(
         label='Дата с',
         required=False,
@@ -67,6 +62,25 @@ class AppointmentFilterForm(forms.Form):
 
 
 class AppointmentForm(forms.ModelForm):
+    new_diagnosis_code = forms.CharField(
+        label='Код МКБ нового диагноза',
+        max_length=10,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Например: J00',
+        }),
+    )
+    new_diagnosis_name = forms.CharField(
+        label='Название нового диагноза',
+        max_length=255,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Например: Острый назофарингит',
+        }),
+    )
+
     class Meta:
         model = Appointment
         fields = ['doctor', 'patient', 'appt_date', 'appt_time', 'duration', 'diagnoses', 'prescriptions']
@@ -122,4 +136,19 @@ class AppointmentForm(forms.ModelForm):
                     raise forms.ValidationError(
                         'Это время у выбранного врача уже занято другим приёмом.'
                     )
+
+        new_code = (cleaned_data.get('new_diagnosis_code') or '').strip().upper()
+        new_name = (cleaned_data.get('new_diagnosis_name') or '').strip()
+        cleaned_data['new_diagnosis_code'] = new_code
+        cleaned_data['new_diagnosis_name'] = new_name
+
+        if bool(new_code) != bool(new_name):
+            raise forms.ValidationError(
+                'Чтобы добавить новый диагноз, укажите и код МКБ, и его название.'
+            )
+        if new_code and Diagnosis.objects.filter(icd_code__iexact=new_code).exists():
+            self.add_error(
+                'new_diagnosis_code',
+                f'Диагноз с кодом «{new_code}» уже есть в справочнике — выберите его в списке выше.',
+            )
         return cleaned_data

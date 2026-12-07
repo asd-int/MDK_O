@@ -1,150 +1,135 @@
 {% extends 'base.html' %}
-{% load cache %}
 {% load clinic_tags %}
 {% block title %}Приёмы{% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4 mt-3">
+<div class="container-xl mt-2 mb-3 clinic-breadcrumb">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item">
-                <a href="{% url 'core:home' %}"><i class="bi bi-house-door"></i> Главная</a>
+                <a href="{% url 'core:home' %}"><i class="bi bi-house-door me-1"></i>Главная</a>
             </li>
             <li class="breadcrumb-item active" aria-current="page">Приёмы</li>
         </ol>
     </nav>
 </div>
 
-<div class="container-fluid mt-2">
-    <h1 class="text-center mb-4 fw-bold">Список приёмов</h1>
-</div>
+<div class="container-xl">
+    <div class="page-title-bar mb-4">
+        <h1 class="h2 fw-semibold mb-0">Расписание приёмов</h1>
+    </div>
 
-<div class="container-fluid px-4">
-    <div class="row g-4">
-        <div class="col-md-3">
-            <div class="shadow rounded bg-white p-3">
-                {% cache 300 busy_doctors_sidebar %}
-                    {% show_busy_doctors 5 %}
-                {% endcache %}
-            </div>
-        </div>
-
-        <div class="col-md-9">
-            <div class="card mb-4 bg-white shadow border-0">
-                <div class="card-body">
-                    <form method="get" class="row g-2 align-items-end text-start">
-                        <div class="col-md-6">
-                            <label for="{{ filter_form.q.id_for_label }}" class="form-label small fw-bold">{{ filter_form.q.label }}</label>
-                            {{ filter_form.q }}
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="{{ filter_form.doctor.id_for_label }}" class="form-label small fw-bold">{{ filter_form.doctor.label }}</label>
-                            {{ filter_form.doctor }}
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="{{ filter_form.date.id_for_label }}" class="form-label small fw-bold">{{ filter_form.date.label }}</label>
-                            {{ filter_form.date }}
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="{{ filter_form.date_from.id_for_label }}" class="form-label small fw-bold">{{ filter_form.date_from.label }}</label>
-                            {{ filter_form.date_from }}
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="{{ filter_form.date_to.id_for_label }}" class="form-label small fw-bold">{{ filter_form.date_to.label }}</label>
-                            {{ filter_form.date_to }}
-                        </div>
-
-                        <div class="col-12 d-flex gap-2 mt-2">
-                            <button type="submit" class="btn btn-primary">Показать</button>
-                            <a href="{% url 'clinic:appointment_list' %}" class="btn btn-secondary">Сбросить</a>
-                            <a href="{% url 'clinic:appointment_create' %}" class="btn btn-success ms-auto">
-                                <i class="bi bi-plus-lg"></i> Записать на приём
-                            </a>
-                        </div>
-                    </form>
+    <div class="card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="get" class="row g-3 align-items-end text-start">
+                <div class="col-md-6 col-xl-3">
+                    <label for="{{ filter_form.q.id_for_label }}" class="form-label">{{ filter_form.q.label }}</label>
+                    {{ filter_form.q }}
                 </div>
-            </div>
 
-            <div class="table-responsive bg-white shadow rounded p-3 border">
-                <table class="table table-striped table-hover align-middle mb-0">
-                    <thead class="table-dark">
+                <div class="col-md-6 col-xl-2">
+                    <label for="{{ filter_form.doctor.id_for_label }}" class="form-label">{{ filter_form.doctor.label }}</label>
+                    {{ filter_form.doctor }}
+                </div>
+
+                <div class="col-sm-6 col-md-4 col-xl-2">
+                    <label for="{{ filter_form.date_from.id_for_label }}" class="form-label">{{ filter_form.date_from.label }}</label>
+                    {{ filter_form.date_from }}
+                </div>
+
+                <div class="col-sm-6 col-md-4 col-xl-2">
+                    <label for="{{ filter_form.date_to.id_for_label }}" class="form-label">{{ filter_form.date_to.label }}</label>
+                    {{ filter_form.date_to }}
+                </div>
+
+                <div class="col-12 col-md-4 col-xl-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Показать</button>
+                    <a href="{% url 'clinic:appointment_list' %}" class="btn btn-secondary">Сбросить</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle clinic-table mb-0">
+                    <thead>
                         <tr>
                             <th>Пациент</th>
-                            <th>Дата</th>
-                            <th>Время</th>
-                            <th>Длительность</th>
+                            <th>Дата и время</th>
                             <th>Врач</th>
-                            <th>Специальность</th>
                             <th>Диагнозы</th>
-                            <th>Действия</th>
+                            <th class="text-end">Действия</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for appt in appointments %}
                             <tr>
-                                <td>{{ appt.patient.full_name }}</td>
-                                <td class="text-nowrap">{{ appt.appt_date }}</td>
-                                <td class="text-nowrap">{{ appt.appt_time }}</td>
-                                <td class="text-nowrap">{{ appt.duration|duration_minutes }}</td>
-                                <td>{{ appt.doctor.full_name }}</td>
-                                <td>{{ appt.doctor.specialty }}</td>
+                                <td class="fw-medium">{{ appt.patient.full_name }}</td>
+                                <td class="text-nowrap">
+                                    <div class="fw-medium">{{ appt.appt_date|date:"d.m.Y" }}</div>
+                                    <div class="text-secondary small">{{ appt.appt_time }} · {{ appt.duration|duration_minutes }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-medium">{{ appt.doctor.full_name }}</div>
+                                    <div class="text-secondary small">{{ appt.doctor.specialty }}</div>
+                                </td>
                                 <td>
                                     {% for diag in appt.diagnoses.all %}
-                                        <span class="badge text-bg-secondary" title="{{ diag.name }}">{{ diag.icd_code }}</span>
+                                        <span class="badge badge-icd me-1" title="{{ diag.name }}">{{ diag.icd_code }}</span>
                                     {% empty %}
                                         <span class="text-muted small">—</span>
                                     {% endfor %}
                                 </td>
-                                <td class="text-nowrap">
-                                    <a href="{% url 'clinic:appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-primary" title="Подробнее">
+                                <td class="text-nowrap text-end">
+                                    <a href="{% url 'clinic:appointment_detail' appt.pk %}" class="btn btn-icon" title="Подробнее">
                                         <i class="bi bi-eye"></i>
                                     </a>
-                                    <a href="{% url 'clinic:appointment_update' appt.pk %}" class="btn btn-sm btn-outline-secondary" title="Редактировать">
+                                    <a href="{% url 'clinic:appointment_update' appt.pk %}" class="btn btn-icon" title="Редактировать">
                                         <i class="bi bi-pencil"></i>
                                     </a>
-                                    <a href="{% url 'clinic:appointment_delete' appt.pk %}" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                    <a href="{% url 'clinic:appointment_delete' appt.pk %}" class="btn btn-icon btn-icon-danger" title="Удалить">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                 </td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="8" class="text-center text-muted">Ничего не найдено</td>
+                                <td colspan="5" class="text-center text-muted py-4">Ничего не найдено</td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
-
-                <p class="text-secondary small mt-3 mb-0">Всего записей в поликлинике: {% total_appointments %}</p>
-
-                {% if is_paginated %}
-                <nav class="mt-3" aria-label="Навигация по страницам">
-                    <ul class="pagination justify-content-center mb-0">
-                        {% if page_obj.has_previous %}
-                            <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">←</a>
-                            </li>
-                        {% endif %}
-
-                        {% for num in paginator.page_range %}
-                            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                                <a class="page-link" href="?page={{ num }}{% if query_string %}&{{ query_string }}{% endif %}">{{ num }}</a>
-                            </li>
-                        {% endfor %}
-
-                        {% if page_obj.has_next %}
-                            <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">→</a>
-                            </li>
-                        {% endif %}
-                    </ul>
-                </nav>
-                {% endif %}
             </div>
+        </div>
+
+        <div class="card-footer px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <p class="text-secondary small mb-0 tabular-nums">Всего записей в поликлинике: {% total_appointments %}</p>
+
+            {% if is_paginated %}
+            <nav aria-label="Навигация по страницам">
+                <ul class="pagination pagination-sm justify-content-center mb-0">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">←</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in paginator.page_range %}
+                        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                            <a class="page-link" href="?page={{ num }}{% if query_string %}&{{ query_string }}{% endif %}">{{ num }}</a>
+                        </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">→</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
         </div>
     </div>
 </div>

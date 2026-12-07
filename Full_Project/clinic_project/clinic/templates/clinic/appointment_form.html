@@ -5,11 +5,11 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4 mt-3">
+<div class="container-xl mt-2 mb-3 clinic-breadcrumb">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item">
-                <a href="{% url 'core:home' %}"><i class="bi bi-house-door"></i> Главная</a>
+                <a href="{% url 'core:home' %}"><i class="bi bi-house-door me-1"></i>Главная</a>
             </li>
             <li class="breadcrumb-item">
                 <a href="{% url 'clinic:appointment_list' %}">Приёмы</a>
@@ -21,54 +21,133 @@
     </nav>
 </div>
 
-<div class="container">
-    <div class="card shadow border-0 mx-auto" style="max-width: 700px;">
-        <div class="card-header bg-primary text-white">
-            <h3 class="mb-0">
-                <i class="bi bi-calendar-plus me-2"></i>
-                {% if object %}Редактировать приём{% else %}Запись на приём{% endif %}
-            </h3>
-        </div>
-        <div class="card-body p-4">
-            <form method="post">
-                {% csrf_token %}
+<div class="container-xl">
+    <div class="card split-card mx-auto">
+        <div class="row g-0">
+            <div class="col-lg-4 split-panel-petrol p-4 p-md-5 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="split-panel-kicker mb-3">Расписание поликлиники</div>
+                    <h1 class="h3 fw-semibold text-white mb-3">
+                        {% if object %}Редактировать приём №{{ object.pk }}{% else %}Запись на приём{% endif %}
+                    </h1>
+                    <p class="small opacity-75 mb-0">
+                        Укажите врача, пациента и удобное время. Свободность слота у специалиста проверяется автоматически.
+                    </p>
+                </div>
 
-                {% if form.non_field_errors %}
-                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
-                {% endif %}
+                <div class="split-panel-divider pt-4 mt-4 small">
+                    <div class="opacity-75 mb-1">Пн–Пт 08:00–20:00 · Сб 09:00–15:00</div>
+                    <div class="opacity-75 mb-3">Длительность приёма — от 5 до 480 мин</div>
+                    <a href="{% url 'clinic:patient_create' %}" class="link-light fw-medium text-decoration-none">
+                        Нет пациента в списке? Добавить →
+                    </a>
+                </div>
+            </div>
 
-                {% for field in form %}
+            <div class="col-lg-8 p-4 p-md-5">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="form-section-label">Участники приёма</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ form.doctor.id_for_label }}" class="form-label">{{ form.doctor.label }}</label>
+                            {{ form.doctor }}
+                            {% if form.doctor.errors %}
+                                <div class="text-danger small mt-1">{{ form.doctor.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.patient.id_for_label }}" class="form-label">{{ form.patient.label }}</label>
+                            {{ form.patient }}
+                            {% if form.patient.errors %}
+                                <div class="text-danger small mt-1">{{ form.patient.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-section-label">Дата и время</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label for="{{ form.appt_date.id_for_label }}" class="form-label">{{ form.appt_date.label }}</label>
+                            {{ form.appt_date }}
+                            {% if form.appt_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.appt_date.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.appt_time.id_for_label }}" class="form-label">{{ form.appt_time.label }}</label>
+                            {{ form.appt_time }}
+                            {% if form.appt_time.errors %}
+                                <div class="text-danger small mt-1">{{ form.appt_time.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.duration.id_for_label }}" class="form-label">{{ form.duration.label }}</label>
+                            {{ form.duration }}
+                            {% if form.duration.errors %}
+                                <div class="text-danger small mt-1">{{ form.duration.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-section-label">Медицинские данные</div>
                     <div class="mb-3">
-                        <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
-                        {% if field.name == 'diagnoses' %}
-                            <div class="border rounded p-3 bg-light">
-                                {% for checkbox in field %}
-                                    <div class="form-check">
-                                        {{ checkbox.tag }}
-                                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">
-                                            {{ checkbox.choice_label }}
-                                        </label>
-                                    </div>
-                                {% empty %}
-                                    <span class="text-muted small">Справочник диагнозов пуст.</span>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            {{ field }}
-                        {% endif %}
-                        {% if field.errors %}
-                            <div class="text-danger small mt-1">{{ field.errors }}</div>
+                        <label class="form-label">{{ form.diagnoses.label }}</label>
+                        <div class="diagnoses-grid">
+                            {% for checkbox in form.diagnoses %}
+                                <label class="diag-tile" for="{{ checkbox.id_for_label }}">
+                                    {{ checkbox.tag }}
+                                    <span>{{ checkbox.choice_label }}</span>
+                                </label>
+                            {% empty %}
+                                <span class="text-muted small">Справочник диагнозов пуст.</span>
+                            {% endfor %}
+                        </div>
+                        {% if form.diagnoses.errors %}
+                            <div class="text-danger small mt-1">{{ form.diagnoses.errors }}</div>
                         {% endif %}
                     </div>
-                {% endfor %}
 
-                <div class="d-flex gap-2 mt-4">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Сохранить
-                    </button>
-                    <a href="{% url 'clinic:appointment_list' %}" class="btn btn-secondary">Отмена</a>
-                </div>
-            </form>
+                    <div class="new-diagnosis-panel mb-4">
+                        <div class="small fw-semibold text-body mb-2">Добавить новый диагноз в справочник</div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="{{ form.new_diagnosis_code.id_for_label }}" class="form-label">{{ form.new_diagnosis_code.label }}</label>
+                                {{ form.new_diagnosis_code }}
+                                {% if form.new_diagnosis_code.errors %}
+                                    <div class="text-danger small mt-1">{{ form.new_diagnosis_code.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <label for="{{ form.new_diagnosis_name.id_for_label }}" class="form-label">{{ form.new_diagnosis_name.label }}</label>
+                                {{ form.new_diagnosis_name }}
+                                {% if form.new_diagnosis_name.errors %}
+                                    <div class="text-danger small mt-1">{{ form.new_diagnosis_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="form-text mt-2">Новый диагноз сохранится в базе поликлиники и сразу прикрепится к этому приёму.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.prescriptions.id_for_label }}" class="form-label">{{ form.prescriptions.label }}</label>
+                        {{ form.prescriptions }}
+                        {% if form.prescriptions.errors %}
+                            <div class="text-danger small mt-1">{{ form.prescriptions.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <a href="{% url 'clinic:appointment_list' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>

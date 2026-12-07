@@ -1,145 +1,140 @@
 {% extends 'base.html' %}
-{% load cache %}
-{% load clinic_tags %}
 {% block title %}Врачи{% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4 mt-3">
+<div class="container-xl mt-2 mb-3 clinic-breadcrumb">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item">
-                <a href="{% url 'core:home' %}"><i class="bi bi-house-door"></i> Главная</a>
+                <a href="{% url 'core:home' %}"><i class="bi bi-house-door me-1"></i>Главная</a>
             </li>
             <li class="breadcrumb-item active" aria-current="page">Врачи</li>
         </ol>
     </nav>
 </div>
 
-<div class="container-fluid mt-2">
-    <h1 class="text-center mb-4 fw-bold">Врачи</h1>
-</div>
+<div class="container-xl">
+    <div class="page-title-bar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="h2 fw-semibold mb-0">Врачи поликлиники</h1>
+    </div>
 
-<div class="container-fluid px-4">
-    <div class="row g-4">
-        <div class="col-md-3">
-            <div class="shadow rounded bg-white p-3">
-                {% cache 300 busy_doctors_sidebar %}
-                    {% show_busy_doctors 5 %}
-                {% endcache %}
-            </div>
-        </div>
-
-        <div class="col-md-9">
-            <div class="card mb-4 bg-white shadow border-0">
-                <div class="card-body">
-                    <form method="get" class="row g-2 align-items-end text-start">
-                        <div class="col-md-5">
-                            <label for="filter_q" class="form-label small fw-bold">Поиск по ФИО</label>
-                            <input type="text" id="filter_q" name="q" class="form-control"
-                                   placeholder="Введите фамилию" value="{{ request.GET.q }}">
-                        </div>
-
-                        <div class="col-md-3">
-                            <label for="filter_specialty" class="form-label small fw-bold">Специальность</label>
-                            <select id="filter_specialty" name="specialty" class="form-select">
-                                <option value="">Все специальности</option>
-                                {% for s in specialties %}
-                                    <option value="{{ s }}" {% if request.GET.specialty == s %}selected{% endif %}>{{ s }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="col-md-2 d-grid">
-                            <button type="submit" class="btn btn-primary">Показать</button>
-                        </div>
-
-                        <div class="col-md-2 d-grid">
-                            <a href="{% url 'clinic:doctor_list' %}" class="btn btn-secondary">Сбросить</a>
-                        </div>
-                    </form>
+    <div class="card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="get" class="row g-3 align-items-end text-start">
+                <div class="col-md-5">
+                    <label for="filter_q" class="form-label">Поиск по ФИО</label>
+                    <input type="text" id="filter_q" name="q" class="form-control"
+                           placeholder="Введите фамилию" value="{{ request.GET.q }}">
                 </div>
-            </div>
 
-            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
-                {% for doctor in doctors %}
-                    <div class="col">
-                        <div class="card h-100 shadow border-0">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center gap-3 mb-3">
-                                    <div class="rounded-circle bg-light text-secondary fw-bold fs-4
-                                                d-flex align-items-center justify-content-center flex-shrink-0"
-                                         style="width: 56px; height: 56px;">
-                                        <i class="bi bi-person-fill"></i>
-                                    </div>
-                                    <div>
-                                        <a href="{% url 'clinic:doctor_detail' doctor.pk %}"
-                                           class="fw-bold fs-5 text-decoration-none">{{ doctor.full_name }}</a>
-                                        <div class="text-secondary small">{{ doctor.specialty }}</div>
-                                    </div>
-                                </div>
-                                <div class="small">
-                                    <div>Кабинет: <span class="text-secondary">{{ doctor.cabinet }}</span></div>
-                                    <div>Телефон: <span class="text-secondary">{{ doctor.phone }}</span></div>
-                                </div>
-                            </div>
-                            <div class="card-footer bg-white small d-flex justify-content-between align-items-center">
-                                <span>
-                                    Всего приёмов
-                                    <span class="badge text-bg-primary">{{ doctor.total_appointments }}</span>
-                                </span>
-                                <a href="#doctorModal{{ doctor.pk }}" data-bs-toggle="modal" class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-eye"></i> Быстрый просмотр
-                                </a>
-                            </div>
-                        </div>
+                <div class="col-md-4">
+                    <label for="filter_specialty" class="form-label">Специальность</label>
+                    <select id="filter_specialty" name="specialty" class="form-select">
+                        <option value="">Все специальности</option>
+                        {% for s in specialties %}
+                            <option value="{{ s }}" {% if request.GET.specialty == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-                        <div class="modal fade" id="doctorModal{{ doctor.pk }}" tabindex="-1" aria-labelledby="doctorModalLabel{{ doctor.pk }}" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content border-0 shadow-lg">
-                                    <div class="modal-header bg-primary text-white">
-                                        <h5 class="modal-title d-flex align-items-center gap-2" id="doctorModalLabel{{ doctor.pk }}">
-                                            <i class="bi bi-person-badge-fill"></i>
-                                            <span>{{ doctor.full_name }}</span>
-                                        </h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <ul class="list-group list-group-flush">
-                                            <li class="list-group-item d-flex justify-content-between">
-                                                <span class="text-muted"><i class="bi bi-stethoscope me-2"></i>Специальность</span>
-                                                <strong>{{ doctor.specialty }}</strong>
-                                            </li>
-                                            <li class="list-group-item d-flex justify-content-between">
-                                                <span class="text-muted"><i class="bi bi-door-open me-2"></i>Кабинет</span>
-                                                <strong>{{ doctor.cabinet }}</strong>
-                                            </li>
-                                            <li class="list-group-item d-flex justify-content-between">
-                                                <span class="text-muted"><i class="bi bi-telephone me-2"></i>Телефон</span>
-                                                <strong>{{ doctor.phone }}</strong>
-                                            </li>
-                                            <li class="list-group-item d-flex justify-content-between">
-                                                <span class="text-muted"><i class="bi bi-calendar-check me-2"></i>Всего приёмов</span>
-                                                <span class="badge text-bg-primary fs-6">{{ doctor.total_appointments }}</span>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <a href="{% url 'clinic:doctor_detail' doctor.pk %}" class="btn btn-primary">
-                                            <i class="bi bi-person-lines-fill"></i> Карточка врача
-                                        </a>
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                {% empty %}
-                    <div class="col-12">
-                        <div class="bg-white shadow rounded p-3 text-center text-muted">Врачи не найдены</div>
-                    </div>
-                {% endfor %}
-            </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Показать</button>
+                    <a href="{% url 'clinic:doctor_list' %}" class="btn btn-secondary">Сбросить</a>
+                </div>
+            </form>
         </div>
     </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        {% for doctor in doctors %}
+            <div class="col">
+                <div class="card card-interactive h-100">
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="mb-3">
+                                <a href="{% url 'clinic:doctor_detail' doctor.pk %}"
+                                   class="font-serif fw-semibold fs-5 text-decoration-none d-block mb-1">
+                                    {{ doctor.full_name }}
+                                </a>
+                                <div class="text-secondary small">{{ doctor.specialty }}</div>
+                            </div>
+
+                            <div class="small pt-3 border-top d-flex flex-column gap-2">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Кабинет</span>
+                                    <span class="fw-medium tabular-nums">{{ doctor.cabinet }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Телефон</span>
+                                    <span class="fw-medium tabular-nums">{{ doctor.phone }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer px-4 py-3 small d-flex justify-content-between align-items-center">
+                        <span class="text-secondary">
+                            Приёмов:
+                            <strong class="text-body tabular-nums ms-1">{{ doctor.total_appointments }}</strong>
+                        </span>
+                        <a href="#doctorModal{{ doctor.pk }}" data-bs-toggle="modal" class="btn btn-sm btn-outline-primary">
+                            Быстрый просмотр
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card p-4 text-center">
+                    <p class="text-muted mb-2">Врачи по заданному фильтру не найдены.</p>
+                    <div>
+                        <a href="{% url 'clinic:doctor_list' %}" class="btn btn-sm btn-secondary">Сбросить фильтр</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
 </div>
+{% endblock %}
+
+{% block modals %}
+    {% for doctor in doctors %}
+        <div class="modal fade" id="doctorModal{{ doctor.pk }}" tabindex="-1" aria-labelledby="doctorModalLabel{{ doctor.pk }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom py-3 px-4">
+                        <h5 class="modal-title font-serif fw-semibold mb-0" id="doctorModalLabel{{ doctor.pk }}">
+                            {{ doctor.full_name }}
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between px-0">
+                                <span class="text-muted">Специальность</span>
+                                <strong>{{ doctor.specialty }}</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0">
+                                <span class="text-muted">Кабинет</span>
+                                <strong class="tabular-nums">{{ doctor.cabinet }}</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0">
+                                <span class="text-muted">Телефон</span>
+                                <strong class="tabular-nums">{{ doctor.phone }}</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0">
+                                <span class="text-muted">Всего приёмов</span>
+                                <strong class="tabular-nums">{{ doctor.total_appointments }}</strong>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="modal-footer border-top py-3 px-4">
+                        <a href="{% url 'clinic:doctor_detail' doctor.pk %}" class="btn btn-primary">
+                            Карточка врача
+                        </a>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
 {% endblock %}

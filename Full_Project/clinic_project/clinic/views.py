@@ -1,6 +1,5 @@
 from datetime import datetime
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models import Count, ProtectedError
 from django.shortcuts import redirect
@@ -9,7 +8,7 @@ from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from .forms import AppointmentFilterForm, AppointmentForm, PatientForm
-from .models import Appointment, Doctor, Patient
+from .models import Appointment, Diagnosis, Doctor, Patient
 
 
 def _parse_date(raw_date):
@@ -19,19 +18,30 @@ def _parse_date(raw_date):
         return None
 
 
+def _attach_new_diagnosis(appointment, form):
+    """Создаёт новый диагноз в справочнике и прикрепляет его к приёму."""
+    new_code = form.cleaned_data.get('new_diagnosis_code')
+    new_name = form.cleaned_data.get('new_diagnosis_name')
+    if new_code and new_name:
+        diagnosis = Diagnosis.objects.create(icd_code=new_code, name=new_name)
+        appointment.diagnoses.add(diagnosis)
+
+
 class DateFilterMixin:
     date_field = 'appt_date'
     doctor_field = 'doctor'
 
     def get_queryset(self):
         qs = super().get_queryset()
-        date_val = self.request.GET.get('date', '').strip()
         doctor = self.request.GET.get('doctor', '').strip()
-        parsed_date = _parse_date(date_val)
-        if parsed_date:
-            qs = qs.filter(**{self.date_field: parsed_date})
+        date_from = _parse_date(self.request.GET.get('date_from', '').strip())
+        date_to = _parse_date(self.request.GET.get('date_to', '').strip())
         if doctor.isdigit():
             qs = qs.filter(**{self.doctor_field: int(doctor)})
+        if date_from:
+            qs = qs.filter(**{f'{self.date_field}__gte': date_from})
+        if date_to:
+            qs = qs.filter(**{f'{self.date_field}__lte': date_to})
         return qs
 
 
@@ -104,15 +114,8 @@ class AppointmentListView(DateFilterMixin, ListView):
             .prefetch_related('diagnoses')
         )
         q = self.request.GET.get('q', '').strip()
-        date_from = _parse_date(self.request.GET.get('date_from', '').strip())
-        date_to = _parse_date(self.request.GET.get('date_to', '').strip())
-
         if q:
             qs = qs.filter(patient__full_name__icontains=q)
-        if date_from:
-            qs = qs.filter(appt_date__gte=date_from)
-        if date_to:
-            qs = qs.filter(appt_date__lte=date_to)
         return qs
 
     def get_context_data(self, **kwargs):
@@ -146,6 +149,7 @@ class AppointmentCreateView(CreateView):
     def form_valid(self, form):
         with transaction.atomic():
             response = super().form_valid(form)
+            _attach_new_diagnosis(self.object, form)
         messages.success(self.request, 'Запись на приём успешно создана!')
         return response
 
@@ -153,8 +157,7 @@ class AppointmentCreateView(CreateView):
         return reverse('clinic:appointment_detail', kwargs={'pk': self.object.pk})
 
 
-class AppointmentUpdateView(LoginRequiredMixin, UpdateView):
-    login_url = reverse_lazy('admin:login')
+class AppointmentUpdateView(UpdateView):
     model = Appointment
     form_class = AppointmentForm
     template_name = 'clinic/appointment_form.html'
@@ -162,6 +165,7 @@ class AppointmentUpdateView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         with transaction.atomic():
             response = super().form_valid(form)
+            _attach_new_diagnosis(self.object, form)
         messages.success(self.request, 'Данные приёма успешно обновлены!')
         return response
 
@@ -169,8 +173,7 @@ class AppointmentUpdateView(LoginRequiredMixin, UpdateView):
         return reverse('clinic:appointment_detail', kwargs={'pk': self.object.pk})
 
 
-class AppointmentDeleteView(LoginRequiredMixin, DeleteView):
-    login_url = reverse_lazy('admin:login')
+class AppointmentDeleteView(DeleteView):
     model = Appointment
     template_name = 'clinic/appointment_confirm_delete.html'
     success_url = reverse_lazy('clinic:appointment_list')
@@ -205,8 +208,7 @@ class PatientCreateView(CreateView):
         return super().form_valid(form)
 
 
-class PatientUpdateView(LoginRequiredMixin, UpdateView):
-    login_url = reverse_lazy('admin:login')
+class PatientUpdateView(UpdateView):
     model = Patient
     form_class = PatientForm
     template_name = 'clinic/patient_form.html'
@@ -217,8 +219,7 @@ class PatientUpdateView(LoginRequiredMixin, UpdateView):
         return super().form_valid(form)
 
 
-class PatientDeleteView(LoginRequiredMixin, DeleteView):
-    login_url = reverse_lazy('admin:login')
+class PatientDeleteView(DeleteView):
     model = Patient
     template_name = 'clinic/patient_confirm_delete.html'
     success_url = reverse_lazy('clinic:patient_list')
