@@ -65,5 +65,5 @@ class AppointmentAdmin(admin.ModelAdmin):
 @admin.register(AppointmentDiagnosis)
 class AppointmentDiagnosisAdmin(admin.ModelAdmin):
     list_display = ('id', 'appointment', 'diagnosis')
-    list_select_related = ('appointment', 'diagnosis')
+    list_select_related = ('appointment__patient', 'diagnosis')
     autocomplete_fields = ('diagnosis',)

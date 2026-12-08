@@ -15,7 +15,7 @@ def total_appointments():
 def show_busy_doctors(count=3):
     doctors = Doctor.objects.annotate(
         appointments_count=Count('appointments')
-    ).order_by('-appointments_count')[:count]
+    ).order_by('-appointments_count', 'full_name')[:count]
     return {'doctors': doctors}
 
 
@@ -27,7 +27,8 @@ def duration_minutes(value):
         return value
     if minutes <= 0:
         return '0 мин'
-    hours, mins = divmod(minutes, 60)
+    hours = minutes // 60
+    mins = minutes % 60
     parts = []
     if hours:
         parts.append(f'{hours} ч')

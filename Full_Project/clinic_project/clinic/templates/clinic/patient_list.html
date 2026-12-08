@@ -53,6 +53,7 @@
                                             </div>
                                         {% endfor %}
                                     {% endfor %}
+                                    {# diag_count вычисляется в PatientListView через annotate(Count(...)) #}
                                     {% if not patient.diag_count %}
                                         <span class="text-muted small">не указаны</span>
                                     {% endif %}

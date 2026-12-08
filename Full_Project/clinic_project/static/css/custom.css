@@ -1,9 +1,4 @@
-/* ==========================================================================
-   Поликлиника — Тёплая журнально-архитектурная дизайн-система
-   ========================================================================== */
-
 :root {
-    /* Палитра на основе иллюстрации холла поликлиники (bg.jpg) */
     --bs-primary: #124E57;
     --bs-primary-rgb: 18, 78, 87;
     --bs-secondary: #546266;
@@ -28,39 +23,34 @@
     --bs-link-color-rgb: 18, 78, 87;
     --bs-link-hover-color: #0B363D;
 
-    /* Типографика */
+
     --font-display: 'Lora', Georgia, 'Times New Roman', serif;
     --bs-font-sans-serif: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --bs-body-font-family: var(--bs-font-sans-serif);
     --bs-body-line-height: 1.55;
 
-    /* Чёткие архитектурные скругления */
+
     --bs-border-radius: 0.375rem;
     --bs-border-radius-sm: 0.3rem;
     --bs-border-radius-lg: 0.625rem;
     --bs-border-radius-xl: 0.75rem;
 
-    /* Семантические поверхности и границы */
+
     --surface-paper: #F5F0E6;
     --surface-sand: #EAE2D4;
     --surface-petrol: #143D44;
-    --accent-terracotta: #B85D43;
     --border-warm: #D5C9B6;
-    --border-strong: #C2B49D;
 
-    /* Тени для чёткого отделения карточек от живого фона */
+
     --shadow-card: 0 10px 28px -14px rgba(14, 28, 32, 0.26);
     --shadow-hover: 0 14px 32px -12px rgba(14, 28, 32, 0.28);
     --shadow-modal: 0 24px 54px -16px rgba(20, 42, 46, 0.34);
 
-    /* Кривые ускорения */
+
     --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ==========================================================================
-   База, фон с иллюстрацией поликлиники и типографика
-   ========================================================================== */
 
 body {
     font-family: var(--bs-body-font-family);
@@ -119,9 +109,6 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     animation: clinicFadeIn 240ms var(--ease-enter) backwards;
 }
 
-/* ==========================================================================
-   Навигация и подвал
-   ========================================================================== */
 
 .clinic-navbar {
     background-color: rgba(20, 61, 68, 0.95);
@@ -257,9 +244,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     color: var(--bs-primary);
 }
 
-/* ==========================================================================
-   Кнопки, пагинация, формы и состояния фокуса
-   ========================================================================== */
+
 
 .btn {
     font-weight: 500;
@@ -314,19 +299,6 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     --bs-btn-active-bg: #DCEBEE;
     --bs-btn-active-border-color: #8FB8BE;
     --bs-btn-focus-shadow-rgb: 18, 78, 87;
-}
-
-.btn-success {
-    --bs-btn-color: #FFFFFF;
-    --bs-btn-bg: #2A7B5F;
-    --bs-btn-border-color: #2A7B5F;
-    --bs-btn-hover-color: #FFFFFF;
-    --bs-btn-hover-bg: #21634C;
-    --bs-btn-hover-border-color: #21634C;
-    --bs-btn-active-color: #FFFFFF;
-    --bs-btn-active-bg: #1A4F3C;
-    --bs-btn-active-border-color: #1A4F3C;
-    --bs-btn-focus-shadow-rgb: 42, 123, 95;
 }
 
 .btn-secondary {
@@ -484,15 +456,13 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     margin-bottom: 0.35rem;
 }
 
-/* ==========================================================================
-   Тёплые карточки, талон карусели и таблицы
-   ========================================================================== */
 
 .card {
     background-color: rgba(245, 240, 230, 0.96);
     border: 1px solid var(--border-warm);
     border-radius: var(--bs-border-radius-lg);
     box-shadow: var(--shadow-card);
+    overflow: hidden;
 }
 
 .card-header {
@@ -566,7 +536,8 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
         border-right: 1px solid var(--border-warm);
     }
 
-    .metric-cell:nth-last-child(-n+2) {
+    .metric-cell:nth-child(3),
+    .metric-cell:nth-child(4) {
         border-bottom: 0;
     }
 }
@@ -595,6 +566,10 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     background-color: transparent;
 }
 
+.card .clinic-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
 .clinic-table thead th:first-child,
 .clinic-table tbody td:first-child {
     padding-left: 1.5rem;
@@ -615,22 +590,6 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
 
 .table-hover > tbody > tr:hover > * {
     --bs-table-bg-state: rgba(18, 78, 87, 0.04);
-}
-
-.badge-count {
-    background-color: #E6F2F3;
-    color: #09555F;
-    font-weight: 600;
-    font-size: 0.8125rem;
-    border-radius: 0.375rem;
-}
-
-.badge-neutral {
-    background-color: var(--surface-sand);
-    color: #3A4B50;
-    font-weight: 600;
-    font-size: 0.8125rem;
-    border-radius: 0.375rem;
 }
 
 .badge-icd {
@@ -657,29 +616,11 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     border-color: #ECE5DA;
 }
 
-/* ==========================================================================
-   Внутренние блоки, формы и модальные окна
-   ========================================================================== */
-
 .clinic-prescriptions {
     background-color: var(--surface-sand);
     border: 1px solid var(--border-warm);
     border-radius: var(--bs-border-radius);
     padding: 1rem 1.25rem;
-}
-
-.diagnoses-box {
-    background-color: #FAF7F2;
-    border: 1px solid var(--border-warm);
-    border-radius: var(--bs-border-radius);
-    padding: 0.75rem 1rem;
-    max-height: 260px;
-    overflow-y: auto;
-}
-
-.diagnoses-box .form-check {
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
 }
 
 .diagnoses-grid {
@@ -712,6 +653,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     background-color: #EFE9DF;
     border-color: #C7BBA9;
 }
+
 
 .diag-tile:has(input:checked) {
     background-color: #E7F1F2;
@@ -756,17 +698,99 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
 
 .split-card {
     max-width: 1040px;
+    border: 0;
     overflow: hidden;
 }
 
 .split-card-sm {
     max-width: 920px;
+    border: 0;
     overflow: hidden;
 }
 
 .split-card-confirm {
     max-width: 780px;
+    border: 0;
     overflow: hidden;
+}
+
+.error-page-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.split-card-error {
+    width: 100%;
+    max-width: 1120px;
+    min-height: 540px;
+    border: 0;
+    overflow: hidden;
+}
+
+.split-card-error > .row {
+    flex: 1 1 auto;
+}
+
+.error-code-display {
+    font-family: var(--font-display);
+    font-size: clamp(5.5rem, 11vw, 8.5rem);
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: #F5F0E6;
+    font-variant-numeric: tabular-nums;
+}
+
+.error-brand {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #F7F3EC;
+    text-decoration: none;
+}
+
+.error-brand:hover,
+.error-brand:focus-visible {
+    color: #FFFFFF;
+}
+
+.error-section-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 1rem 1.15rem;
+    background-color: #EFE8DC;
+    border: 1px solid var(--border-warm);
+    border-radius: var(--bs-border-radius);
+    color: var(--bs-body-color);
+    text-decoration: none;
+    transition:
+        background-color 150ms var(--ease-ui),
+        border-color 150ms var(--ease-ui),
+        transform 150ms var(--ease-ui);
+}
+
+.error-section-tile:hover,
+.error-section-tile:focus-visible {
+    background-color: #E7DEC9;
+    border-color: #8FB8BE;
+    color: var(--bs-emphasis-color);
+    transform: translateY(-2px);
+}
+
+.error-tile-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--bs-emphasis-color);
+}
+
+.error-tile-desc {
+    font-size: 0.82rem;
+    color: var(--bs-secondary);
 }
 
 .split-panel-petrol {
@@ -802,18 +826,6 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     border-bottom: 1px solid var(--border-warm);
 }
 
-.form-card-md {
-    max-width: 720px;
-}
-
-.form-card-sm {
-    max-width: 580px;
-}
-
-.confirm-card {
-    max-width: 500px;
-}
-
 .modal-content {
     background-color: var(--surface-paper);
     border: 1px solid var(--border-warm);
@@ -825,10 +837,6 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     border-radius: var(--bs-border-radius);
     border-width: 1px;
 }
-
-/* ==========================================================================
-   Доступность: prefers-reduced-motion
-   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
     *,

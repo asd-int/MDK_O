@@ -94,3 +94,6 @@ class AppointmentDiagnosis(models.Model):
     class Meta:
         verbose_name = 'Диагноз приёма'
         verbose_name_plural = 'Диагнозы приёмов'
+
+    def __str__(self):
+        return f'{self.appointment} — {self.diagnosis}'

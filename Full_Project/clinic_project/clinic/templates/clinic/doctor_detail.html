@@ -68,15 +68,15 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for a in doctor.upcoming %}
+                                {% for appt in doctor.upcoming %}
                                     <tr>
-                                        <td class="fw-medium">{{ a.patient.full_name }}</td>
+                                        <td class="fw-medium">{{ appt.patient.full_name }}</td>
                                         <td class="text-nowrap">
-                                            <div class="fw-medium">{{ a.appt_date|date:"d.m.Y" }}</div>
-                                            <div class="text-secondary small">{{ a.appt_time }} · {{ a.duration|duration_minutes }}</div>
+                                            <div class="fw-medium">{{ appt.appt_date|date:"d.m.Y" }}</div>
+                                            <div class="text-secondary small">{{ appt.appt_time }} · {{ appt.duration|duration_minutes }}</div>
                                         </td>
                                         <td class="text-end">
-                                            <a href="{% url 'clinic:appointment_detail' a.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <a href="{% url 'clinic:appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-primary">
                                                 Подробнее
                                             </a>
                                         </td>
@@ -109,19 +109,19 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for a in doctor.past %}
+                                {% for appt in doctor.past %}
                                     <tr>
                                         <td>
-                                            <a href="{% url 'clinic:appointment_detail' a.pk %}" class="text-decoration-none fw-semibold">
-                                                {{ a.patient.full_name }}
+                                            <a href="{% url 'clinic:appointment_detail' appt.pk %}" class="text-decoration-none fw-semibold">
+                                                {{ appt.patient.full_name }}
                                             </a>
                                         </td>
                                         <td class="text-nowrap">
-                                            <div class="fw-medium">{{ a.appt_date|date:"d.m.Y" }}</div>
-                                            <div class="text-secondary small">{{ a.appt_time }} · {{ a.duration|duration_minutes }}</div>
+                                            <div class="fw-medium">{{ appt.appt_date|date:"d.m.Y" }}</div>
+                                            <div class="text-secondary small">{{ appt.appt_time }} · {{ appt.duration|duration_minutes }}</div>
                                         </td>
                                         <td>
-                                            {% for diag in a.diagnoses.all %}
+                                            {% for diag in appt.diagnoses.all %}
                                                 <div class="d-flex align-items-baseline gap-2 mb-1">
                                                     <span class="badge badge-icd">{{ diag.icd_code }}</span>
                                                     <span class="small">{{ diag.name }}</span>
@@ -131,7 +131,7 @@
                                             {% endfor %}
                                         </td>
                                         <td class="text-nowrap text-end">
-                                            <a href="{% url 'clinic:appointment_update' a.pk %}" class="btn btn-sm btn-outline-secondary">
+                                            <a href="{% url 'clinic:appointment_update' appt.pk %}" class="btn btn-sm btn-outline-secondary">
                                                 Изменить
                                             </a>
                                         </td>

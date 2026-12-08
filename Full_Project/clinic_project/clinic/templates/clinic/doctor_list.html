@@ -31,8 +31,8 @@
                     <label for="filter_specialty" class="form-label">Специальность</label>
                     <select id="filter_specialty" name="specialty" class="form-select">
                         <option value="">Все специальности</option>
-                        {% for s in specialties %}
-                            <option value="{{ s }}" {% if request.GET.specialty == s %}selected{% endif %}>{{ s }}</option>
+                        {% for specialty in specialties %}
+                            <option value="{{ specialty }}" {% if request.GET.specialty == specialty %}selected{% endif %}>{{ specialty }}</option>
                         {% endfor %}
                     </select>
                 </div>

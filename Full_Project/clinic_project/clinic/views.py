@@ -27,6 +27,10 @@ def _attach_new_diagnosis(appointment, form):
         appointment.diagnoses.add(diagnosis)
 
 
+def _appointment_start(appointment):
+    return (appointment.appt_date, appointment.appt_time)
+
+
 class DateFilterMixin:
     date_field = 'appt_date'
     doctor_field = 'doctor'
@@ -36,12 +40,23 @@ class DateFilterMixin:
         doctor = self.request.GET.get('doctor', '').strip()
         date_from = _parse_date(self.request.GET.get('date_from', '').strip())
         date_to = _parse_date(self.request.GET.get('date_to', '').strip())
-        if doctor.isdigit():
-            qs = qs.filter(**{self.doctor_field: int(doctor)})
+
+        try:
+            doctor_id = int(doctor)
+        except ValueError:
+            doctor_id = None
+
+        # Собираем словарь фильтров с именами полей из настроек миксина
+        filters = {}
+        if doctor_id is not None and doctor_id > 0:
+            filters[self.doctor_field] = doctor_id
         if date_from:
-            qs = qs.filter(**{f'{self.date_field}__gte': date_from})
+            filters[f'{self.date_field}__gte'] = date_from
         if date_to:
-            qs = qs.filter(**{f'{self.date_field}__lte': date_to})
+            filters[f'{self.date_field}__lte'] = date_to
+
+        if filters:
+            qs = qs.filter(**filters)
         return qs
 
 
@@ -51,9 +66,14 @@ class DoctorListView(ListView):
     context_object_name = 'doctors'
 
     def get_queryset(self):
-        qs = super().get_queryset().annotate(total_appointments=Count('appointments'))
-        q = self.request.GET.get('q', '').strip()
-        specialty = self.request.GET.get('specialty', '')
+        qs = (
+            super()
+            .get_queryset()
+            .annotate(total_appointments=Count('appointments'))
+            .order_by('full_name')
+        )
+        q = self.request.GET.get('q', '').replace('\x00', '').strip()
+        specialty = self.request.GET.get('specialty', '').replace('\x00', '').strip()
         if q:
             qs = qs.filter(full_name__icontains=q)
         if specialty:
@@ -82,20 +102,23 @@ class DoctorDetailView(DetailView):
 
     def get_object(self, queryset=None):
         doctor = super().get_object(queryset)
+        # Убираем часовой пояс, чтобы сравнивать с datetime.combine(дата, время)
         now = timezone.localtime().replace(tzinfo=None)
 
-        appointments = sorted(
-            doctor.appointments.all(),
-            key=lambda a: (a.appt_date, a.appt_time),
-        )
-        upcoming, past = [], []
-        for a in appointments:
-            start = datetime.combine(a.appt_date, a.appt_time)
-            (upcoming if start >= now else past).append(a)
+        appointments = sorted(doctor.appointments.all(), key=_appointment_start)
+        upcoming = []
+        past = []
+        for appointment in appointments:
+            start = datetime.combine(appointment.appt_date, appointment.appt_time)
+            if start >= now:
+                upcoming.append(appointment)
+            else:
+                past.append(appointment)
 
+        past.reverse()
         doctor.total_appointments = len(appointments)
         doctor.upcoming = upcoming
-        doctor.past = past[::-1]
+        doctor.past = past
         return doctor
 
 
@@ -113,7 +136,7 @@ class AppointmentListView(DateFilterMixin, ListView):
             .select_related('doctor', 'patient')
             .prefetch_related('diagnoses')
         )
-        q = self.request.GET.get('q', '').strip()
+        q = self.request.GET.get('q', '').replace('\x00', '').strip()
         if q:
             qs = qs.filter(patient__full_name__icontains=q)
         return qs
@@ -121,6 +144,8 @@ class AppointmentListView(DateFilterMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['filter_form'] = AppointmentFilterForm(self.request.GET or None)
+        # Копируем GET-параметры (оригинал неизменяем) и убираем page,
+        # чтобы в ссылках пагинации не дублировался номер страницы
         params = self.request.GET.copy()
         params.pop('page', None)
         context['query_string'] = params.urlencode()
@@ -194,6 +219,7 @@ class PatientListView(ListView):
             .get_queryset()
             .prefetch_related('appointments__diagnoses')
             .annotate(diag_count=Count('appointments__diagnoses'))
+            .order_by('full_name')
         )
 
 
