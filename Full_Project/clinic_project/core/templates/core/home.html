@@ -7,6 +7,7 @@
 {% block content %}
 <div class="container-xl pt-2">
 
+    <!-- верхний блок: приветствие и карусель -->
     <section class="row g-4 align-items-stretch mb-4">
         <div class="col-lg-7">
             <div class="card h-100 p-4 p-md-5 d-flex flex-column justify-content-between">
@@ -43,6 +44,7 @@
             </div>
         </div>
 
+        <!-- карусель ближайших приёмов -->
         <div class="col-lg-5">
             {% if upcoming_appointments %}
             <div id="appointmentsCarousel" class="carousel slide h-100" data-bs-ride="carousel" data-bs-interval="4500">
@@ -110,10 +112,12 @@
         </div>
     </section>
 
+    <!-- нижний блок: занятые врачи и регистратура -->
     <section class="row g-4">
         <div class="col-lg-7">
             <div class="card h-100">
                 <div class="card-body p-4">
+                    <!-- кэшируем блок на 5 минут -->
                     {% cache 300 busy_doctors_sidebar %}
                         {% show_busy_doctors 5 %}
                     {% endcache %}
@@ -124,6 +128,7 @@
             </div>
         </div>
 
+        <!-- режим работы регистратуры и быстрые ссылки -->
         <div class="col-lg-5">
             <div class="card h-100">
                 <div class="card-header py-3 px-4">

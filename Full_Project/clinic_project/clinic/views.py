@@ -11,6 +11,7 @@ from .forms import AppointmentFilterForm, AppointmentForm, PatientForm
 from .models import Appointment, Diagnosis, Doctor, Patient
 
 
+# пробуем разобрать дату из строки, при ошибке просто возвращаем None
 def _parse_date(raw_date):
     try:
         return datetime.strptime(raw_date, '%Y-%m-%d').date()
@@ -19,7 +20,7 @@ def _parse_date(raw_date):
 
 
 def _attach_new_diagnosis(appointment, form):
-    """Создаёт новый диагноз в справочнике и прикрепляет его к приёму."""
+    # создаёт новый диагноз в справочнике и прикрепляет его к приёму
     new_code = form.cleaned_data.get('new_diagnosis_code')
     new_name = form.cleaned_data.get('new_diagnosis_name')
     if new_code and new_name:
@@ -27,10 +28,12 @@ def _attach_new_diagnosis(appointment, form):
         appointment.diagnoses.add(diagnosis)
 
 
+# по этому ключу сортируем приёмы по дате и времени
 def _appointment_start(appointment):
     return (appointment.appt_date, appointment.appt_time)
 
 
+# общий кусок для фильтрации по врачу и датам, он подмешивается в список приёмов
 class DateFilterMixin:
     date_field = 'appt_date'
     doctor_field = 'doctor'
@@ -41,12 +44,13 @@ class DateFilterMixin:
         date_from = _parse_date(self.request.GET.get('date_from', '').strip())
         date_to = _parse_date(self.request.GET.get('date_to', '').strip())
 
+        # если вместо id врача передали текст, просто пропускаем
         try:
             doctor_id = int(doctor)
         except ValueError:
             doctor_id = None
 
-        # Собираем словарь фильтров с именами полей из настроек миксина
+        # собираем словарь фильтров, чтобы применить их все разом
         filters = {}
         if doctor_id is not None and doctor_id > 0:
             filters[self.doctor_field] = doctor_id
@@ -66,12 +70,14 @@ class DoctorListView(ListView):
     context_object_name = 'doctors'
 
     def get_queryset(self):
+        # сразу считаем количество приёмов у каждого врача одним запросом
         qs = (
             super()
             .get_queryset()
             .annotate(total_appointments=Count('appointments'))
             .order_by('full_name')
         )
+        # убираем пробелы и нулевые символы на всякий случай
         q = self.request.GET.get('q', '').replace('\x00', '').strip()
         specialty = self.request.GET.get('specialty', '').replace('\x00', '').strip()
         if q:
@@ -82,6 +88,7 @@ class DoctorListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        # собираем список всех специальностей без повторов для фильтра
         specialties = []
         for doctor in Doctor.objects.order_by('specialty'):
             if doctor.specialty not in specialties:
@@ -96,16 +103,18 @@ class DoctorDetailView(DetailView):
     context_object_name = 'doctor'
 
     def get_queryset(self):
+        # подгружаем пациентов и диагнозы приёмов заранее, чтобы не делать лишних запросов в цикле
         return super().get_queryset().prefetch_related(
             'appointments__patient', 'appointments__diagnoses'
         )
 
     def get_object(self, queryset=None):
         doctor = super().get_object(queryset)
-        # Убираем часовой пояс, чтобы сравнивать с datetime.combine(дата, время)
+        # убираем часовой пояс, чтобы сравнивать с датой и временем приёма из базы
         now = timezone.localtime().replace(tzinfo=None)
 
         appointments = sorted(doctor.appointments.all(), key=_appointment_start)
+        # раскладываем приёмы на будущие и прошедшие относительно текущего времени
         upcoming = []
         past = []
         for appointment in appointments:
@@ -115,6 +124,7 @@ class DoctorDetailView(DetailView):
             else:
                 past.append(appointment)
 
+        # разворачиваем прошедшие, чтобы недавние приёмы были сверху
         past.reverse()
         doctor.total_appointments = len(appointments)
         doctor.upcoming = upcoming
@@ -130,12 +140,14 @@ class AppointmentListView(DateFilterMixin, ListView):
     paginate_by = 5
 
     def get_queryset(self):
+        # подгружаем врача, пациента и диагнозы заранее, чтобы таблица не тормозила
         qs = (
             super()
             .get_queryset()
             .select_related('doctor', 'patient')
             .prefetch_related('diagnoses')
         )
+        # чистим строку поиска от лишних пробелов и пустых символов
         q = self.request.GET.get('q', '').replace('\x00', '').strip()
         if q:
             qs = qs.filter(patient__full_name__icontains=q)
@@ -144,8 +156,7 @@ class AppointmentListView(DateFilterMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['filter_form'] = AppointmentFilterForm(self.request.GET or None)
-        # Копируем GET-параметры (оригинал неизменяем) и убираем page,
-        # чтобы в ссылках пагинации не дублировался номер страницы
+        # копируем параметры запроса и убираем page, чтобы при переключении страниц фильтры не сбрасывались
         params = self.request.GET.copy()
         params.pop('page', None)
         context['query_string'] = params.urlencode()
@@ -172,6 +183,7 @@ class AppointmentCreateView(CreateView):
     template_name = 'clinic/appointment_form.html'
 
     def form_valid(self, form):
+        # сохраняем приём и новый диагноз в одной транзакции, чтобы не записать только половину данных
         with transaction.atomic():
             response = super().form_valid(form)
             _attach_new_diagnosis(self.object, form)
@@ -188,6 +200,7 @@ class AppointmentUpdateView(UpdateView):
     template_name = 'clinic/appointment_form.html'
 
     def form_valid(self, form):
+        # сохраняем приём и новый диагноз в одной транзакции, чтобы не записать только половину данных
         with transaction.atomic():
             response = super().form_valid(form)
             _attach_new_diagnosis(self.object, form)
@@ -251,6 +264,7 @@ class PatientDeleteView(DeleteView):
     success_url = reverse_lazy('clinic:patient_list')
 
     def form_valid(self, form):
+        # если у пациента уже есть приёмы, удалить его не даст защита в модели (ProtectedError)
         try:
             response = super().form_valid(form)
         except ProtectedError:

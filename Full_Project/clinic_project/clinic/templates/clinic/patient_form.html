@@ -5,6 +5,7 @@
 {% endblock %}
 
 {% block content %}
+<!-- хлебные крошки -->
 <div class="container-xl mt-2 mb-3 clinic-breadcrumb">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -24,6 +25,7 @@
 <div class="container-xl">
     <div class="card split-card-sm mx-auto">
         <div class="row g-0">
+            <!-- левая панель с данными карты -->
             <div class="col-lg-5 split-panel-petrol p-4 p-md-5 d-flex flex-column justify-content-between">
                 <div>
                     <div class="split-panel-kicker mb-3">Картотека пациентов</div>
@@ -48,6 +50,7 @@
                 </div>
             </div>
 
+            <!-- правая часть с полями пациента -->
             <div class="col-lg-7 p-4 p-md-5">
                 <form method="post">
                     {% csrf_token %}

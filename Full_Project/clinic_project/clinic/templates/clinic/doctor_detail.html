@@ -3,6 +3,7 @@
 {% block title %}{{ doctor.full_name }}{% endblock %}
 
 {% block content %}
+<!-- хлебные крошки -->
 <div class="container-xl mt-2 mb-3 clinic-breadcrumb">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -19,6 +20,7 @@
 
 <div class="container-xl">
     <div class="row g-4">
+        <!-- левая карточка врача -->
         <div class="col-lg-4">
             <div class="card">
                 <div class="card-body p-4">
@@ -51,6 +53,7 @@
             </div>
         </div>
 
+        <!-- таблица предстоящих приёмов -->
         <div class="col-lg-8">
             <div class="card mb-4">
                 <div class="card-header py-3 px-4 d-flex align-items-center justify-content-between">
@@ -92,6 +95,7 @@
                 </div>
             </div>
 
+            <!-- таблица прошедших приёмов -->
             <div class="card">
                 <div class="card-header py-3 px-4 d-flex align-items-center justify-content-between">
                     <h2 class="h5 fw-semibold mb-0">Прошедшие приёмы</h2>

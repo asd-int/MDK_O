@@ -45,6 +45,7 @@ class Patient(models.Model):
 
 
 class Appointment(models.Model):
+    # нельзя удалить врача или пациента, пока у него есть приёмы
     doctor = models.ForeignKey(
         Doctor,
         on_delete=models.PROTECT,
@@ -60,6 +61,7 @@ class Appointment(models.Model):
     appt_date = models.DateField('Дата приёма')
     appt_time = models.TimeField('Время приёма')
     prescriptions = models.TextField('Назначения', blank=True, default='')
+    # у одного приёма может быть несколько диагнозов (или ни одного)
     diagnoses = models.ManyToManyField(
         Diagnosis,
         through='AppointmentDiagnosis',
@@ -68,6 +70,7 @@ class Appointment(models.Model):
         blank=True,
     )
     duration = models.PositiveIntegerField('Длительность, мин', default=10)
+    # null=True нужен для старых записей, созданных до появления этого поля
     created_at = models.DateTimeField('Дата создания', auto_now_add=True, null=True)
 
     class Meta:

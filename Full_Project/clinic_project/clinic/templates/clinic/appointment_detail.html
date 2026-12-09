@@ -4,6 +4,7 @@
 {% block title %}Приём №{{ appointment.pk }}{% endblock %}
 
 {% block content %}
+<!-- хлебные крошки -->
 <div class="container-xl mt-2 mb-3 clinic-breadcrumb">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -19,6 +20,7 @@
 </div>
 
 <div class="container-xl">
+    <!-- карточка с данными приёма -->
     <div class="card">
         <div class="card-header py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h1 class="h4 fw-semibold mb-0">Карточка приёма №{{ appointment.pk }}</h1>
@@ -82,6 +84,7 @@
                 </div>
             </div>
 
+            <!-- список диагнозов и назначения -->
             <div class="mb-4">
                 <h2 class="h6 fw-semibold text-uppercase text-secondary mb-2">Диагнозы</h2>
                 {% if appointment.diagnoses.all %}
@@ -105,6 +108,7 @@
                 </div>
             </div>
 
+            <!-- кнопки действий -->
             <div class="d-flex flex-wrap gap-2 pt-3 border-top">
                 <a href="{% url 'clinic:appointment_update' appointment.pk %}" class="btn btn-primary">
                     Редактировать

@@ -1,3 +1,4 @@
+/* цвета, шрифты, скругления и тени */
 :root {
     --bs-primary: #124E57;
     --bs-primary-rgb: 18, 78, 87;
@@ -52,6 +53,7 @@
 }
 
 
+/* фон страницы и общие настройки текста */
 body {
     font-family: var(--bs-body-font-family);
     color: var(--bs-body-color);
@@ -110,6 +112,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
 }
 
 
+/* верхнее меню */
 .clinic-navbar {
     background-color: rgba(20, 61, 68, 0.95);
     backdrop-filter: blur(8px);
@@ -201,6 +204,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     font-weight: 600;
 }
 
+/* подвал сайта */
 .clinic-footer {
     background-color: rgba(20, 61, 68, 0.96);
     border-top: 1px solid rgba(255, 255, 255, 0.12);
@@ -215,6 +219,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     color: rgba(245, 240, 230, 0.68) !important;
 }
 
+/* хлебные крошки и шапки разделов */
 .clinic-breadcrumb .breadcrumb {
     display: inline-flex;
     background-color: rgba(245, 240, 230, 0.92);
@@ -246,6 +251,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
 
 
 
+/* кнопки и переключение страниц */
 .btn {
     font-weight: 500;
     font-size: 0.9rem;
@@ -407,6 +413,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     font-variant-numeric: tabular-nums;
 }
 
+/* поля ввода, списки и чекбоксы */
 .form-control,
 .form-select {
     background-color: #FAF6EE;
@@ -420,6 +427,11 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
         background-color 140ms var(--ease-ui),
         border-color 140ms var(--ease-ui),
         box-shadow 140ms var(--ease-ui);
+}
+
+.form-select {
+    padding-right: 2.5rem;
+    text-overflow: ellipsis;
 }
 
 .form-control:hover:not(:focus),
@@ -457,6 +469,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
 }
 
 
+/* карточки и карусель ближайших приёмов */
 .card {
     background-color: rgba(245, 240, 230, 0.96);
     border: 1px solid var(--border-warm);
@@ -516,6 +529,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     border-radius: 0.375rem;
 }
 
+/* блок с цифрами на странице статистики */
 .metric-cell {
     border-bottom: 1px solid var(--border-warm);
 }
@@ -548,6 +562,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     }
 }
 
+/* таблицы, значки кодов МКБ и блок нового диагноза */
 .clinic-table thead th {
     background-color: #EAE2D4;
     color: #546266;
@@ -608,7 +623,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     background-color: #F7F3EC;
     border: 1px dashed #CFC4B4;
     border-radius: var(--bs-border-radius);
-    padding: 1rem 1.15rem;
+    padding: 1.05rem 1.2rem 1.2rem;
 }
 
 .list-group-item {
@@ -623,6 +638,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     padding: 1rem 1.25rem;
 }
 
+/* сетка диагнозов и список самых занятых врачей */
 .diagnoses-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -696,6 +712,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     color: var(--bs-emphasis-color);
 }
 
+/* формы из двух колонок и страница ошибки 404 */
 .split-card {
     max-width: 1040px;
     border: 0;
@@ -826,6 +843,7 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
     border-bottom: 1px solid var(--border-warm);
 }
 
+/* всплывающие окна, уведомления и ошибки форм */
 .modal-content {
     background-color: var(--surface-paper);
     border: 1px solid var(--border-warm);
@@ -836,15 +854,16 @@ h1, h2, .h1, .h2, .font-serif, .navbar-brand {
 .alert {
     border-radius: var(--bs-border-radius);
     border-width: 1px;
+    padding: 0.875rem 1.1rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
+.errorlist {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
 }
+
+.errorlist li + li {
+    margin-top: 0.25rem;
+}
+

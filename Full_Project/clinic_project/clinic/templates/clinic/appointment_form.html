@@ -5,6 +5,7 @@
 {% endblock %}
 
 {% block content %}
+<!-- хлебные крошки -->
 <div class="container-xl mt-2 mb-3 clinic-breadcrumb">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -24,6 +25,7 @@
 <div class="container-xl">
     <div class="card split-card mx-auto">
         <div class="row g-0">
+            <!-- левая панель с подсказкой -->
             <div class="col-lg-4 split-panel-petrol p-4 p-md-5 d-flex flex-column justify-content-between">
                 <div>
                     <div class="split-panel-kicker mb-3">Расписание поликлиники</div>
@@ -44,6 +46,7 @@
                 </div>
             </div>
 
+            <!-- правая часть с полями формы -->
             <div class="col-lg-8 p-4 p-md-5">
                 <form method="post">
                     {% csrf_token %}
@@ -98,6 +101,7 @@
                     <div class="form-section-label">Медицинские данные</div>
                     <div class="mb-3">
                         <label class="form-label">{{ form.diagnoses.label }}</label>
+                        <!-- выбор диагнозов из списка -->
                         <div class="diagnoses-grid">
                             {% for checkbox in form.diagnoses %}
                                 <label class="diag-tile" for="{{ checkbox.id_for_label }}">
@@ -113,17 +117,18 @@
                         {% endif %}
                     </div>
 
+                    <!-- добавление нового диагноза -->
                     <div class="new-diagnosis-panel mb-4">
-                        <div class="small fw-semibold text-body mb-2">Добавить новый диагноз в справочник</div>
+                        <div class="small fw-semibold text-body mb-3">Добавить новый диагноз в справочник</div>
                         <div class="row g-3">
-                            <div class="col-md-4">
+                            <div class="col-md-5">
                                 <label for="{{ form.new_diagnosis_code.id_for_label }}" class="form-label">{{ form.new_diagnosis_code.label }}</label>
                                 {{ form.new_diagnosis_code }}
                                 {% if form.new_diagnosis_code.errors %}
                                     <div class="text-danger small mt-1">{{ form.new_diagnosis_code.errors }}</div>
                                 {% endif %}
                             </div>
-                            <div class="col-md-8">
+                            <div class="col-md-7">
                                 <label for="{{ form.new_diagnosis_name.id_for_label }}" class="form-label">{{ form.new_diagnosis_name.label }}</label>
                                 {{ form.new_diagnosis_name }}
                                 {% if form.new_diagnosis_name.errors %}
@@ -131,7 +136,6 @@
                                 {% endif %}
                             </div>
                         </div>
-                        <div class="form-text mt-2">Новый диагноз сохранится в базе поликлиники и сразу прикрепится к этому приёму.</div>
                     </div>
 
                     <div class="mb-3">

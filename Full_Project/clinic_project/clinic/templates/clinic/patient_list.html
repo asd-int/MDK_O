@@ -3,6 +3,7 @@
 {% block title %}Пациенты{% endblock %}
 
 {% block content %}
+<!-- хлебные крошки -->
 <div class="container-xl mt-2 mb-3 clinic-breadcrumb">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -15,6 +16,7 @@
 </div>
 
 <div class="container-xl">
+    <!-- заголовок и кнопка добавления пациента -->
     <div class="page-title-bar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <h1 class="h2 fw-semibold mb-0">Пациенты</h1>
         <a href="{% url 'clinic:patient_create' %}" class="btn btn-primary">
@@ -22,6 +24,7 @@
         </a>
     </div>
 
+    <!-- таблица пациентов -->
     <div class="card">
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -53,7 +56,7 @@
                                             </div>
                                         {% endfor %}
                                     {% endfor %}
-                                    {# diag_count вычисляется в PatientListView через annotate(Count(...)) #}
+                                    <!-- diag_count приходит из PatientListView -->
                                     {% if not patient.diag_count %}
                                         <span class="text-muted small">не указаны</span>
                                     {% endif %}
