@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Страница не найдена (404) — Поликлиника</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+</head>
+<body>
+
+    <main class="error-page-wrap clinic-main">
+        <div class="card split-card-error">
+            <div class="row g-0 flex-grow-1">
+                <!-- левая панель с ошибкой 404 и контактами -->
+                <div class="col-lg-5 split-panel-petrol p-4 p-md-5 d-flex flex-column justify-content-between">
+                    <div>
+                        <a href="{% url 'core:home' %}" class="error-brand d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-plus-square-fill clinic-brand-mark"></i>
+                            <span>Поликлиника</span>
+                        </a>
+                    </div>
+
+                    <div class="my-4 my-lg-0">
+                        <div class="split-panel-kicker mb-2">Ошибка HTTP</div>
+                        <div class="error-code-display mb-3">404</div>
+                        <p class="small opacity-75 mb-0">
+                            Запрошенная страница или карточка не найдена в системе.
+                        </p>
+                    </div>
+
+                    <div class="split-panel-divider pt-3 mt-4 small opacity-75">
+                        <div class="mb-1">Регистратура: Пн–Пт 08:00–20:00 · Сб 09:00–15:00</div>
+                        <div class="tabular-nums">+7 (172) 000-00-00</div>
+                    </div>
+                </div>
+
+                <!-- правая панель со ссылками на разделы -->
+                <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-between">
+                    <div>
+                        <h1 class="display-6 fw-semibold mb-3">Страница не найдена</h1>
+                        <p class="fs-6 text-secondary mb-4">
+                            Возможно, приём или карта пациента были удалены, либо в адресе допущена опечатка.
+                            Выберите нужный раздел ниже или вернитесь на главную.
+                        </p>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <a href="{% url 'clinic:appointment_list' %}" class="error-section-tile">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="error-tile-title">Расписание приёмов</span>
+                                        <i class="bi bi-arrow-right text-secondary"></i>
+                                    </div>
+                                    <span class="error-tile-desc">Список и фильтрация записей</span>
+                                </a>
+                            </div>
+                            <div class="col-sm-6">
+                                <a href="{% url 'clinic:doctor_list' %}" class="error-section-tile">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="error-tile-title">Врачи поликлиники</span>
+                                        <i class="bi bi-arrow-right text-secondary"></i>
+                                    </div>
+                                    <span class="error-tile-desc">Специалисты и график работы</span>
+                                </a>
+                            </div>
+                            <div class="col-sm-6">
+                                <a href="{% url 'clinic:patient_list' %}" class="error-section-tile">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="error-tile-title">Картотека пациентов</span>
+                                        <i class="bi bi-arrow-right text-secondary"></i>
+                                    </div>
+                                    <span class="error-tile-desc">Данные и история диагнозов</span>
+                                </a>
+                            </div>
+                            <div class="col-sm-6">
+                                <a href="{% url 'core:stats' %}" class="error-section-tile">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="error-tile-title">Статистика</span>
+                                        <i class="bi bi-arrow-right text-secondary"></i>
+                                    </div>
+                                    <span class="error-tile-desc">Сводные показатели клиники</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-top">
+                        <a href="{% url 'core:home' %}" class="btn btn-primary btn-lg">На главную</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

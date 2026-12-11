@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load clinic_tags %}
+{% block title %}{{ doctor.full_name }}{% endblock %}
+
+{% block content %}
+<!-- хлебные крошки -->
+<div class="container-xl mt-2 mb-3 clinic-breadcrumb">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'core:home' %}"><i class="bi bi-house-door me-1"></i>Главная</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'clinic:doctor_list' %}">Врачи</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">{{ doctor.full_name }}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="container-xl">
+    <div class="row g-4">
+        <!-- левая карточка врача -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body p-4">
+                    <div class="text-secondary small text-uppercase fw-semibold mb-2">Карточка врача</div>
+                    <h1 class="h3 fw-semibold mb-1">{{ doctor.full_name }}</h1>
+                    <p class="text-secondary mb-4">{{ doctor.specialty }}</p>
+
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Кабинет</span>
+                            <strong class="tabular-nums">{{ doctor.cabinet }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Телефон</span>
+                            <strong class="tabular-nums">{{ doctor.phone }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Всего приёмов</span>
+                            <strong class="tabular-nums">{{ doctor.total_appointments }}</strong>
+                        </li>
+                    </ul>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'clinic:appointment_create' %}" class="btn btn-primary">
+                            Записать на приём
+                        </a>
+                        <a href="{% url 'clinic:doctor_list' %}" class="btn btn-secondary">К списку врачей</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- таблица предстоящих приёмов -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header py-3 px-4 d-flex align-items-center justify-content-between">
+                    <h2 class="h5 fw-semibold mb-0">Предстоящие приёмы</h2>
+                    <span class="text-secondary small fw-semibold tabular-nums">{{ doctor.upcoming|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle clinic-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Пациент</th>
+                                    <th>Дата и время</th>
+                                    <th class="text-end">Карточка</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in doctor.upcoming %}
+                                    <tr>
+                                        <td class="fw-medium">{{ appt.patient.full_name }}</td>
+                                        <td class="text-nowrap">
+                                            <div class="fw-medium">{{ appt.appt_date|date:"d.m.Y" }}</div>
+                                            <div class="text-secondary small">{{ appt.appt_time }} · {{ appt.duration|duration_minutes }}</div>
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{% url 'clinic:appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-primary">
+                                                Подробнее
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-4">Предстоящих приёмов нет</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- таблица прошедших приёмов -->
+            <div class="card">
+                <div class="card-header py-3 px-4 d-flex align-items-center justify-content-between">
+                    <h2 class="h5 fw-semibold mb-0">Прошедшие приёмы</h2>
+                    <span class="text-secondary small fw-semibold tabular-nums">{{ doctor.past|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle clinic-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Пациент</th>
+                                    <th>Дата и время</th>
+                                    <th>Диагнозы</th>
+                                    <th class="text-end">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in doctor.past %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'clinic:appointment_detail' appt.pk %}" class="text-decoration-none fw-semibold">
+                                                {{ appt.patient.full_name }}
+                                            </a>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <div class="fw-medium">{{ appt.appt_date|date:"d.m.Y" }}</div>
+                                            <div class="text-secondary small">{{ appt.appt_time }} · {{ appt.duration|duration_minutes }}</div>
+                                        </td>
+                                        <td>
+                                            {% for diag in appt.diagnoses.all %}
+                                                <div class="d-flex align-items-baseline gap-2 mb-1">
+                                                    <span class="badge badge-icd">{{ diag.icd_code }}</span>
+                                                    <span class="small">{{ diag.name }}</span>
+                                                </div>
+                                            {% empty %}
+                                                <span class="text-muted small">не указаны</span>
+                                            {% endfor %}
+                                        </td>
+                                        <td class="text-nowrap text-end">
+                                            <a href="{% url 'clinic:appointment_update' appt.pk %}" class="btn btn-sm btn-outline-secondary">
+                                                Изменить
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">Прошедших приёмов нет</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

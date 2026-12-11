@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление приёма{% endblock %}
+
+{% block content %}
+<!-- хлебные крошки -->
+<div class="container-xl mt-2 mb-3 clinic-breadcrumb">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'core:home' %}"><i class="bi bi-house-door me-1"></i>Главная</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'clinic:appointment_list' %}">Приёмы</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Удаление приёма</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="container-xl">
+    <div class="card split-card-confirm mx-auto">
+        <div class="row g-0">
+            <!-- левая панель с предупреждением -->
+            <div class="col-md-5 split-panel-danger p-4 p-md-5 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="split-panel-kicker mb-3">Удаление записи</div>
+                    <h1 class="h4 fw-semibold text-white mb-2">Удалить запись на приём?</h1>
+                    <p class="small opacity-75 mb-0">
+                        Запись будет удалена из расписания без возможности восстановления.
+                    </p>
+                </div>
+            </div>
+
+            <!-- данные записи и кнопки подтверждения -->
+            <div class="col-md-7 p-4 p-md-5 d-flex flex-column justify-content-between">
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item d-flex justify-content-between gap-3 px-0">
+                        <span class="text-muted">Пациент</span>
+                        <strong class="text-end">{{ object.patient.full_name }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between gap-3 px-0">
+                        <span class="text-muted">Врач</span>
+                        <strong class="text-end">{{ object.doctor.full_name }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between gap-3 px-0">
+                        <span class="text-muted">Дата и время</span>
+                        <span class="tabular-nums text-end">{{ object.appt_date|date:"d.m.Y" }} · {{ object.appt_time }}</span>
+                    </li>
+                </ul>
+
+                <form method="post" class="d-flex flex-wrap gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Да, удалить</button>
+                    <a href="{% url 'clinic:appointment_detail' object.pk %}" class="btn btn-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load clinic_tags %}
+
+{% block title %}Приём №{{ appointment.pk }}{% endblock %}
+
+{% block content %}
+<!-- хлебные крошки -->
+<div class="container-xl mt-2 mb-3 clinic-breadcrumb">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'core:home' %}"><i class="bi bi-house-door me-1"></i>Главная</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'clinic:appointment_list' %}">Приёмы</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Приём №{{ appointment.pk }}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="container-xl">
+    <!-- карточка с данными приёма -->
+    <div class="card">
+        <div class="card-header py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h1 class="h4 fw-semibold mb-0">Карточка приёма №{{ appointment.pk }}</h1>
+            <span class="text-secondary small fw-medium tabular-nums">
+                Длительность: <strong class="text-body">{{ appointment.duration|duration_minutes }}</strong>
+            </span>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <h2 class="h6 fw-semibold text-uppercase text-secondary mb-3">Участники приёма</h2>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Пациент</span>
+                            <strong>{{ appointment.patient.full_name }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Полис ОМС</span>
+                            <span class="tabular-nums">{{ appointment.patient.policy }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Врач</span>
+                            <a href="{% url 'clinic:doctor_detail' appointment.doctor.pk %}" class="fw-semibold text-decoration-none">
+                                {{ appointment.doctor.full_name }}
+                            </a>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Специальность</span>
+                            <span>{{ appointment.doctor.specialty }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Кабинет</span>
+                            <span class="tabular-nums">{{ appointment.doctor.cabinet }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6">
+                    <h2 class="h6 fw-semibold text-uppercase text-secondary mb-3">Дата и время</h2>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Дата приёма</span>
+                            <strong class="tabular-nums">{{ appointment.appt_date }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Время приёма</span>
+                            <strong class="tabular-nums">{{ appointment.appt_time }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Длительность</span>
+                            <span class="tabular-nums">{{ appointment.duration|duration_minutes }}</span>
+                        </li>
+                        {% if appointment.created_at %}
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Создано</span>
+                            <span class="tabular-nums">{{ appointment.created_at|date:"d.m.Y H:i" }}</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- список диагнозов и назначения -->
+            <div class="mb-4">
+                <h2 class="h6 fw-semibold text-uppercase text-secondary mb-2">Диагнозы</h2>
+                {% if appointment.diagnoses.all %}
+                    <ul class="list-group">
+                        {% for diag in appointment.diagnoses.all %}
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="badge badge-icd px-2 py-1">{{ diag.icd_code }}</span>
+                                <span>{{ diag.name }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">Диагнозы не указаны.</p>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <h2 class="h6 fw-semibold text-uppercase text-secondary mb-2">Назначения</h2>
+                <div class="clinic-prescriptions">
+                    {{ appointment.prescriptions|default:"Назначения не указаны." }}
+                </div>
+            </div>
+
+            <!-- кнопки действий -->
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                <a href="{% url 'clinic:appointment_update' appointment.pk %}" class="btn btn-primary">
+                    Редактировать
+                </a>
+                <a href="{% url 'clinic:appointment_delete' appointment.pk %}" class="btn btn-outline-danger">
+                    Удалить
+                </a>
+                <a href="{% url 'clinic:appointment_list' %}" class="btn btn-secondary ms-md-auto">
+                    К списку приёмов
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
